@@ -1,0 +1,20 @@
+#compdef -k reverse-menu-complete ^X.
+
+local -a dirs
+local -a dest
+local d suf=/
+
+compset -P '*[=:]'
+compset -S ':*' && suf=':'
+if [[ $compstate[context] = tilde ]]; then
+  PREFIX="~$PREFIX"
+  IPREFIX=${IPREFIX%\~}
+fi
+dirs=( ${(s./.)${~PREFIX:-$PWD}} )
+for d in $dirs; do
+  dest+=${dest[-1]}/$d
+done
+PREFIX=
+compstate[list]=packed
+compstate[insert]='menu:-2'
+compadd -V dirs -d dirs -f -qS$suf -a dest
